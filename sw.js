@@ -1,5 +1,5 @@
 // إدارة سوبر بابا: shell cache so the app opens with no connection.
-const CACHE = 'sba-shell-v1';
+const CACHE = 'sba-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -21,20 +21,11 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   if (url.pathname.indexOf(new URL('./', location.href).pathname) !== 0) return;
 
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      caches.match('./index.html').then(hit => hit || fetch(req).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
-        return res;
-      }))
-    );
-    return;
-  }
-
+  // network first (so updates arrive), cache fallback (so it opens offline)
   e.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.mode === 'navigate' ? './index.html' : req, copy)); }
       return res;
-    }))
+    }).catch(() => caches.match(req.mode === 'navigate' ? './index.html' : req).then(hit => hit || caches.match('./index.html')))
   );
 });
