@@ -318,7 +318,7 @@ function rest(method,path,body,extra){
 }
 function send(op){
   var tb='admin_'+op.t;
-  if(op.op==='up')return rest('POST',tb+'?on_conflict=id',op.rows,{'Prefer':'resolution=merge-duplicates,return=minimal'});
+  if(op.op==='up')return rest('POST',tb+'?on_conflict='+(op.t==='meta'?'k':'id'),op.rows,{'Prefer':'resolution=merge-duplicates,return=minimal'});
   if(op.op==='del')return rest('DELETE',tb+'?id=eq.'+encodeURIComponent(op.id),undefined,{'Prefer':'return=minimal'});
   return rest('DELETE',tb+'?sample=eq.true',undefined,{'Prefer':'return=minimal'});
 }
