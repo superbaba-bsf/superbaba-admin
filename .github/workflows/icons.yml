@@ -1,0 +1,17 @@
+name: icons
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/make-icons.mjs
+      - run: |
+          git config user.name "superbaba-bsf"
+          git config user.email "superbaba-bsf@users.noreply.github.com"
+          git add icon-192.png icon-512.png icon-maskable-512.png
+          git diff --cached --quiet || git commit -m "icons: generate app icons"
+          git push
