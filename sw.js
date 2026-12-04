@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
 
   // network first (so updates arrive), cache fallback (so it opens offline)
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req.url, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.mode === 'navigate' ? './index.html' : req, copy)); }
       return res;
     }).catch(() => caches.match(req.mode === 'navigate' ? './index.html' : req).then(hit => hit || caches.match('./index.html')))
